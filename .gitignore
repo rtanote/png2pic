@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Test fixtures (large binary files)
+tests/fixtures/*.png
+tests/fixtures/*.pic
+tests/fixtures/*.PIC
+tests/fixtures/dennou/
+tests/fixtures/dennou_png/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Claude
+.claude/

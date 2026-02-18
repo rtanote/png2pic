@@ -1,0 +1,19 @@
+[project]
+name = "png2pic"
+version = "0.1.0"
+description = "PNG to X68000 PIC format converter"
+requires-python = ">=3.10"
+dependencies = ["Pillow>=10.0", "numpy>=1.24"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "pytest-cov"]
+
+[project.scripts]
+png2pic = "png2pic.main:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
