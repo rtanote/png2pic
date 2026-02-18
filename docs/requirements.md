@@ -25,8 +25,8 @@ PICフォーマットの完全な理解に基づき、PNG→PIC変換パイプ�
   THE SYSTEM SHALL 0x1A の後の 0x00 をヘッダ開始として認識する
 - WHEN ヘッダを解析する
   THE SYSTEM SHALL 以下のフィールドを正しく読み取る:
-  - モードバイト (1byte)
-  - 色数情報（ビット深度: 4=16色, 8=256色, 15=32768色, 16=65536色）
+  - モード (2bytes, uint16 Big-Endian, 通常 0x0000)
+  - 色数情報 (2bytes, uint16 Big-Endian: 4=16色, 8=256色, 15=32768色, 16=65536色)
   - 画像幅 (2bytes, Big-Endian)
   - 画像高さ (2bytes, Big-Endian)
 - WHEN PICファイルを生成する
@@ -65,10 +65,10 @@ PICフォーマットの完全な理解に基づき、PNG→PIC変換パイプ�
   THE SYSTEM SHALL 二次元拡張ランレングス法を使用する
 - WHEN 連鎖情報を記録する
   THE SYSTEM SHALL 同一色の水平ラン開始座標を縦方向にリンクする（連鎖構造）
-- WHEN 色情報を符号化する
-  THE SYSTEM SHALL Wyle符号化（可変長ビット符号）を使用する
+- WHEN ラン長を符号化する
+  THE SYSTEM SHALL Elias gamma風可変長ビット符号を使用する
 - WHEN 色キャッシュを管理する
-  THE SYSTEM SHALL Move-to-Front変換に基づくデルタテーブルを使用する
+  THE SYSTEM SHALL 128エントリのLRU（Least Recently Used）カラーキャッシュを使用する
 - WHEN 圧縮データを出力する
   THE SYSTEM SHALL ビットストリームをMSBファーストで出力する
 
@@ -199,8 +199,8 @@ PICフォーマットの完全な理解に基づき、PNG→PIC変換パイプ�
 |------|------|
 | PIC | やなぎさわ（柳沢明）氏考案のX68000用可逆画像圧縮フォーマット |
 | GRBI | X68000の16bitカラー形式。Green 5bit, Red 5bit, Blue 5bit, Intensity 1bit |
-| Wyle符号化 | 可変長ビット符号化方式。出現頻度の高いシンボルに短い符号を割り当てる |
-| 連鎖構造 | 同一色の水平ラン開始座標を縦方向にリンクするPIC固有のデータ構造 |
-| Move-to-Front | 最近使われたシンボルほど短い符号で表現するための変換手法 |
+| 長さ符号化 | Elias gamma風可変長ビット符号。ラン長を効率的に表現する |
+| 連鎖構造 | 色変化点を縦方向に追跡するPIC固有のデータ構造（稲妻符号化） |
+| LRUキャッシュ | 最近使われた128色を双方向連結リングバッファで管理。7bitインデックスで参照 |
 | APICG | GORRYさん開発のAdvanced PIC Loader/Saver。X68000上の代表的PIC対応ツール |
 | pic.r | やなぎさわ氏本人が開発したオリジナルのPICローダー/セーバー |
