@@ -21,5 +21,10 @@ tests/fixtures/dennou_png/
 .DS_Store
 Thumbs.db
 
+# Rust
+rust/target/
+rust/png2pic
+rust/png2pic.exe
+
 # Claude
 .claude/
