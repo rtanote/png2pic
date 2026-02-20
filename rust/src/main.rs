@@ -76,7 +76,7 @@ struct EncodeArgs {
     dither: String,
 
     /// PIC comment string
-    #[arg(long, default_value = "png2pic")]
+    #[arg(long, default_value = "")]
     comment: String,
 
     /// Background color for alpha compositing (hex, e.g., 000000)
@@ -262,27 +262,49 @@ fn cmd_encode(args: &EncodeArgs, verbose: bool, quiet: bool) -> Result<()> {
         img.to_rgb8()
     };
 
-    // Resize
+    // Resize (with X68000 PAR correction integrated)
     let rgb = if let Some(ref spec) = args.resize {
         let (tw, th) = parse_resize_spec(spec)?;
+
+        // When --x68k-aspect is active, resize into a shorter frame first,
+        // then stretch to the full target height. This compensates for the
+        // 4:3 pixel aspect ratio on X68000's 512x512 CRT mode.
+        let (resize_w, resize_h, final_h) = if args.x68k_aspect {
+            let effective_h = ((th as f64) * 3.0 / 4.0).round() as u32;
+            (tw, effective_h, Some(th))
+        } else {
+            (tw, th, None)
+        };
+
         if verbose {
             let (sw, sh) = rgb.dimensions();
-            println!(
-                "  Resizing {}x{} -> {}x{} ({})",
-                sw, sh, tw, th, args.resize_method
-            );
+            if args.x68k_aspect {
+                println!(
+                    "  Resizing {}x{} -> {}x{} (PAR-aware, effective {}x{}) ({})",
+                    sw, sh, tw, th, resize_w, resize_h, args.resize_method
+                );
+            } else {
+                println!(
+                    "  Resizing {}x{} -> {}x{} ({})",
+                    sw, sh, tw, th, args.resize_method
+                );
+            }
         }
-        if args.stretch {
-            resize_stretch(&rgb, tw, th, resize_method)
-        } else {
-            resize_letterbox(&rgb, tw, th, resize_method, pad_color)
-        }
-    } else {
-        rgb
-    };
 
-    // X68000 PAR correction
-    let rgb = if args.x68k_aspect {
+        let resized = if args.stretch {
+            resize_stretch(&rgb, resize_w, resize_h, resize_method)
+        } else {
+            resize_letterbox(&rgb, resize_w, resize_h, resize_method, pad_color)
+        };
+
+        // Stretch to final target height for X68000 PAR
+        if let Some(fh) = final_h {
+            resize_stretch(&resized, tw, fh, resize_method)
+        } else {
+            resized
+        }
+    } else if args.x68k_aspect {
+        // No resize specified, just apply PAR correction
         let (w, h) = rgb.dimensions();
         let corrected = apply_x68k_par(&rgb, resize_method);
         if verbose {
