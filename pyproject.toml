@@ -2,6 +2,7 @@
 name = "png2pic"
 version = "0.1.0"
 description = "PNG to X68000 PIC format converter"
+license = "MIT"
 requires-python = ">=3.10"
 dependencies = ["Pillow>=10.0", "numpy>=1.24"]
 
